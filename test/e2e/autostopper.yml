@@ -1,0 +1,9 @@
+inactivity_timeout_seconds: 3600
+docker:
+  endpoint: tcp://dockerproxy:2375
+monitored_servers:
+  - server_name: lobby
+    container_name: lwtest-backend
+    readiness:
+      strategy: minecraft_status
+      timeout_seconds: 180

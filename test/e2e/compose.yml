@@ -1,0 +1,28 @@
+name: lwtest
+services:
+  dockerproxy:
+    image: wollomatic/socket-proxy:1.13.1@sha256:3935b709275e4ec35d6ed5a5c4a1f0d01ed31eec5e7234efc3357ecd47689002
+    user: "0:0"
+    read_only: true
+    cap_drop: [ALL]
+    command:
+      - -listenip=0.0.0.0
+      - -allowfrom=velocity
+      - -allowGET=^(/v[0-9.]+)?/(_ping|containers/lwtest-backend/json)$$
+      - -allowPOST=^(/v[0-9.]+)?/containers/lwtest-backend/(start|stop)$$
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock:ro"]
+  limbo:
+    image: ghcr.io/quozul/picolimbo:v1.16.1-mc26.4.1
+    command: ["pico_limbo", "-c", "/data/server.toml", "--skip-banner"]
+    volumes: ["${WORK:-./work}/limbo:/data"]
+  lobby:
+    container_name: lwtest-backend
+    build: { context: ., dockerfile: backend.Dockerfile }
+    volumes: ["${WORK:-./work}/backend:/data"]
+  velocity:
+    image: itzg/mc-proxy:java25
+    user: "${UID_GID}"
+    entrypoint: ["java", "-Xmx512M", "-jar", "velocity.jar"]
+    working_dir: /server
+    volumes: ["${WORK:-./work}/velocity:/server"]
+    ports: ["127.0.0.1:25699:25577"]

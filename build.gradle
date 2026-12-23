@@ -1,0 +1,22 @@
+plugins { id 'java' }
+
+// The version lives in gradle.properties; @Plugin needs it as a compile-time constant.
+def buildConstants = tasks.register('buildConstants', Copy) {
+    inputs.property 'version', version
+    from 'src/main/templates'
+    into layout.buildDirectory.dir('generated/sources/constants')
+    expand version: version
+}
+sourceSets.main.java.srcDir buildConstants
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://repo.papermc.io/repository/maven-public/' }
+}
+
+dependencies {
+    compileOnly 'com.velocitypowered:velocity-api:4.4.1'
+    annotationProcessor 'com.velocitypowered:velocity-api:4.4.1'
+}
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
